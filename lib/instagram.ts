@@ -63,6 +63,7 @@ const MEDIA_FIELDS = [
   'id',
   'caption',
   'media_type',
+  'media_product_type',
   'media_url',
   'thumbnail_url',
   'permalink',
@@ -86,6 +87,8 @@ export interface InstagramPost {
   imageUrl: string | null
   timestamp: string
   isVideo: boolean
+  /** REELS vs FEED matters: a reel is portrait and carries far more reach. */
+  productType: 'FEED' | 'REELS' | 'STORY' | 'AD' | 'UNKNOWN'
   /** Null means "hidden by the account", NOT zero. Do not render it as 0. */
   likeCount: number | null
   commentCount: number | null
@@ -161,6 +164,8 @@ interface RawMedia {
   id: string
   caption?: string
   media_type: 'IMAGE' | 'VIDEO' | 'CAROUSEL_ALBUM'
+  /** FEED | REELS | STORY | AD — how the post was published. */
+  media_product_type?: 'FEED' | 'REELS' | 'STORY' | 'AD'
   media_url?: string
   thumbnail_url?: string
   permalink: string
@@ -192,6 +197,7 @@ function normalize(m: RawMedia): InstagramPost {
     imageUrl: stillFrame(m),
     timestamp: m.timestamp,
     isVideo: m.media_type === 'VIDEO',
+    productType: m.media_product_type ?? 'UNKNOWN',
     likeCount: m.like_count ?? null,
     commentCount: m.comments_count ?? null,
   }

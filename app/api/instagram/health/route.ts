@@ -47,6 +47,15 @@ async function probe(t: Transport) {
         // null means the account hides like counts — not that nobody liked it
         latestLikeCount: latest ? latest.likeCount : null,
         missingStillFrame: media.filter((p) => !p.imageUrl).map((p) => p.id),
+        byProductType: media.reduce<Record<string, number>>((a, p) => {
+          a[p.productType] = (a[p.productType] ?? 0) + 1
+          return a
+        }, {}),
+        byMediaType: media.reduce<Record<string, number>>((a, p) => {
+          a[p.isVideo ? 'VIDEO' : 'IMAGE/ALBUM'] = (a[p.isVideo ? 'VIDEO' : 'IMAGE/ALBUM'] ?? 0) + 1
+          return a
+        }, {}),
+        likeCountsReadable: media.filter((p) => p.likeCount !== null).length,
       },
       promos: {
         tag: PROMO_TAG,
