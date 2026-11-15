@@ -152,6 +152,9 @@ export const es = {
     headline:    'Síguenos en\nInstagram.',
     description: 'Comparte tu experiencia y sigue nuestras novedades.',
     cta:         'Seguir en Instagram →',
+    storyLabel:  'Historia',
+    promoLabel:  'Promoción',
+    emptyNote:   'Síguenos para ver promociones y novedades.',
   },
   location: {
     eyebrow:    'Ubicación',

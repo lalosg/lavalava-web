@@ -154,6 +154,9 @@ export const en: Translations = {
     headline:    'Follow us on\nInstagram.',
     description: 'Share your experience and stay up to date.',
     cta:         'Follow on Instagram →',
+    storyLabel:  'Story',
+    promoLabel:  'Promotion',
+    emptyNote:   'Follow us for promotions and updates.',
   },
   location: {
     eyebrow:  'Location',

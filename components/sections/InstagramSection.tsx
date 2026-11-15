@@ -1,27 +1,56 @@
 import { RevealOnScroll } from '@/components/ui/RevealOnScroll'
 import { RevealText } from '@/components/motion/RevealText'
 import { InstagramFeed } from '@/components/ui/InstagramFeed'
+import { buildShowcase, type InstagramPost } from '@/lib/instagram'
 import type { Translations } from '@/lib/translations'
 
 interface Props {
   t: Translations
 }
 
-export function InstagramSection({ t }: Props) {
+/**
+ * Returning [] here is deliberate and is NOT the silent-downgrade pattern the
+ * catalog fetch must avoid. The section has a designed empty state, a missing
+ * token is the normal case before launch, and an Instagram outage must not take
+ * the homepage down. The failure is logged loudly rather than swallowed.
+ */
+async function showcase(): Promise<InstagramPost[]> {
+  if (!process.env.INSTAGRAM_ACCESS_TOKEN) return []
+  try {
+    return await buildShowcase()
+  } catch (err) {
+    console.error('[instagram] showcase unavailable, rendering the empty state:', err)
+    return []
+  }
+}
+
+export async function InstagramSection({ t }: Props) {
+  const posts = await showcase()
+
   return (
     <section className="bg-bone py-20 section-px">
       <div className="max-w-6xl mx-auto">
         <RevealOnScroll>
           <p className="eyebrow mb-4">{t.instagram.eyebrow}</p>
           <RevealText as="h2" text={t.instagram.headline} className="font-fraunces text-4xl md:text-5xl text-ink leading-tight mb-4 max-w-sm" />
-          <p className="font-sans text-sm text-ink/65 mb-10">{t.instagram.description}</p>
+          <p className="font-sans text-sm text-ink/65 mb-10">
+            {posts.length > 0 ? t.instagram.description : t.instagram.emptyNote}
+          </p>
         </RevealOnScroll>
 
-        <RevealOnScroll>
-          <div className="mb-8">
-            <InstagramFeed />
-          </div>
-        </RevealOnScroll>
+        {/* With nothing to show, the grid is dropped entirely rather than drawn
+            empty — six blank squares read as a failed load, not as "soon". */}
+        {posts.length > 0 && (
+          <RevealOnScroll>
+            <div className="mb-8">
+              <InstagramFeed
+                posts={posts}
+                storyLabel={t.instagram.storyLabel}
+                promoLabel={t.instagram.promoLabel}
+              />
+            </div>
+          </RevealOnScroll>
+        )}
 
         {/* Follow CTA */}
         <RevealOnScroll delay={80}>
