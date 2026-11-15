@@ -2,8 +2,10 @@ import { NextResponse } from 'next/server'
 import {
   fetchAccount,
   fetchMedia,
-  fetchPromos,
+  fetchStories,
+  buildShowcase,
   PROMO_TAG,
+  CURATED_TAG,
   InstagramApiError,
   type Transport,
 } from '@/lib/instagram'
@@ -31,7 +33,8 @@ async function probe(t: Transport) {
   try {
     const account = await fetchAccount(0, t)
     const media = await fetchMedia(24, 0, t)
-    const promos = await fetchPromos(6, 24, 0, t)
+    const showcase = await buildShowcase(6, 50, 0, t)
+    const stories = await fetchStories(0, t).catch(() => [])
     const latest = media[0]
 
     return {
@@ -57,10 +60,21 @@ async function probe(t: Transport) {
         }, {}),
         likeCountsReadable: media.filter((p) => p.likeCount !== null).length,
       },
-      promos: {
-        tag: PROMO_TAG,
-        matched: promos.length,
-        captions: promos.map((p) => p.caption.slice(0, 80)),
+      stories: { active: stories.length },
+      showcase: {
+        promoTag: PROMO_TAG,
+        curatedTag: CURATED_TAG,
+        filled: showcase.length,
+        bySource: showcase.reduce<Record<string, number>>((a, p) => {
+          a[p.source] = (a[p.source] ?? 0) + 1
+          return a
+        }, {}),
+        items: showcase.map((p) => ({
+          source: p.source,
+          productType: p.productType,
+          expiresAt: p.expiresAt,
+          caption: p.caption.slice(0, 50),
+        })),
       },
     }
   } catch (err) {

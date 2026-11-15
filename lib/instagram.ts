@@ -55,8 +55,25 @@ function selfPath(t: Transport): string {
   return id
 }
 
-/** A post counts as a promotion when its caption carries this tag. */
+/**
+ * The publishing contract, controlled from Lalo's phone — no CMS, no deploy.
+ *
+ * `#promo`   marks a promotion. Its expiry is read from the caption (below).
+ * `#lvlweb`  marks a post he has curated as filler for the secondary slots.
+ *            Deliberately not `#web`, which is a common word he might type by
+ *            accident and which would then silently enter the showcase.
+ */
 export const PROMO_TAG = '#promo'
+export const CURATED_TAG = '#lvlweb'
+
+/** How many cells the showcase has. */
+export const SHOWCASE_SIZE = 6
+
+/** A promotion with no readable expiry is assumed to last this long. */
+const DEFAULT_PROMO_DAYS = 30
+
+/** Monterrey is UTC-6 year round — Nuevo León kept no DST after Mexico dropped it in 2022. */
+const MX_OFFSET_MS = 6 * 60 * 60 * 1000
 
 /** Fields we read off a media node. `like_count` is absent when likes are hidden. */
 const MEDIA_FIELDS = [
@@ -79,6 +96,8 @@ export interface InstagramAccount {
   mediaCount: number
 }
 
+export type ShowcaseSource = 'story' | 'promo' | 'curated' | 'recent'
+
 export interface InstagramPost {
   id: string
   caption: string
@@ -89,6 +108,10 @@ export interface InstagramPost {
   isVideo: boolean
   /** REELS vs FEED matters: a reel is portrait and carries far more reach. */
   productType: 'FEED' | 'REELS' | 'STORY' | 'AD' | 'UNKNOWN'
+  /** Which tier of the cascade placed this item. Set by buildShowcase(). */
+  source: ShowcaseSource
+  /** For a promotion: when it stops being shown. */
+  expiresAt: string | null
   /** Null means "hidden by the account", NOT zero. Do not render it as 0. */
   likeCount: number | null
   commentCount: number | null
@@ -198,6 +221,8 @@ function normalize(m: RawMedia): InstagramPost {
     timestamp: m.timestamp,
     isVideo: m.media_type === 'VIDEO',
     productType: m.media_product_type ?? 'UNKNOWN',
+    source: 'recent',
+    expiresAt: null,
     likeCount: m.like_count ?? null,
     commentCount: m.comments_count ?? null,
   }
@@ -219,22 +244,111 @@ export async function fetchMedia(
 }
 
 /**
- * Promotions only. The filter is a hashtag in the caption, so Lalo controls what
- * reaches the site from his phone — no CMS and no deploy.
+ * Reads the expiry a caption declares, as plain text rather than a hashtag.
  *
- * `limit` bounds how many RECENT posts are examined, not how many are returned,
- * because the tag is read client-side of the API.
+ * Instagram hashtags accept only letters, digits and underscores, so a date
+ * cannot live in one: `#vigencia30/01/27` registers as `#vigencia30` and leaves
+ * the rest as loose text. Writing it as prose is also better for the reader —
+ * when a promotion ends is exactly what a customer wants to know.
+ *
+ *   "Vigencia: 30/01/2027"   →  end of that day, Monterrey time
+ *
+ * Day first, because that is how the date is written in Mexico. A two-digit
+ * year is read as 2000+. Returns null when the caption declares nothing.
  */
-export async function fetchPromos(
-  take = 6,
-  scan = 24,
-  revalidate = 600,
+export function parseVigencia(caption: string): Date | null {
+  const m = caption.match(/vigencia\s*:?\s*(\d{1,2})\s*[/\-.]\s*(\d{1,2})\s*[/\-.]\s*(\d{2,4})/i)
+  if (!m) return null
+
+  const day = Number(m[1])
+  const month = Number(m[2])
+  let year = Number(m[3])
+  if (year < 100) year += 2000
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null
+
+  // Valid THROUGH that day: midnight at the end of it, in Monterrey.
+  const endOfDayUtc = Date.UTC(year, month - 1, day + 1) + MX_OFFSET_MS
+  const d = new Date(endOfDayUtc)
+  return Number.isNaN(d.getTime()) ? null : d
+}
+
+function promoExpiry(post: InstagramPost): Date {
+  const declared = parseVigencia(post.caption)
+  if (declared) return declared
+  // No expiry declared: assume a window rather than run forever. Showing an
+  // expired discount is worse than showing none — it has to be honoured or it
+  // embarrasses the shop.
+  return new Date(new Date(post.timestamp).getTime() + DEFAULT_PROMO_DAYS * 86_400_000)
+}
+
+function hasTag(caption: string, tag: string): boolean {
+  // Word-boundary match so #promocion does not register as #promo.
+  return new RegExp(`${tag}(?![\\w])`, 'i').test(caption)
+}
+
+/** Active stories. Separate edge: /media never returns them, and they live 24h. */
+export async function fetchStories(
+  revalidate = 300,
   t: Transport = transport(),
 ): Promise<InstagramPost[]> {
-  const media = await fetchMedia(scan, revalidate, t)
-  return media
-    .filter((p) => p.caption.toLowerCase().includes(PROMO_TAG))
-    .slice(0, take)
+  const data = await get<{ data: RawMedia[] }>(
+    `${selfPath(t)}/stories`,
+    // Stories carry no caption or like_count; asking for them returns an error.
+    { fields: 'id,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp' },
+    revalidate,
+    t,
+  )
+  return (data.data ?? []).map((m) => ({ ...normalize(m), source: 'story' as const }))
+}
+
+/**
+ * The showcase cascade, in Lalo's priority order. Tiers fill the six cells in
+ * turn and nothing is ever shown twice.
+ *
+ *   1. stories    every active one — they expire by themselves in 24h
+ *   2. promos     #promo whose declared vigencia has not passed
+ *   3. curated    #lvlweb, the pool he keeps stocked; REELS before FEED
+ *   4. recent     most recent media, so a cell is never left empty
+ *
+ * All of this runs here rather than at Meta: the API only returns a reverse
+ * chronological list, so the ordering, the filtering and the fill are ours.
+ */
+export async function buildShowcase(
+  size = SHOWCASE_SIZE,
+  scan = 50,
+  revalidate = 600,
+  t: Transport = transport(),
+  now: Date = new Date(),
+): Promise<InstagramPost[]> {
+  // A failing stories edge must not take the whole section down with it; the
+  // other three tiers are independent and still make a complete showcase.
+  const [stories, media] = await Promise.all([
+    fetchStories(Math.min(revalidate, 300), t).catch(() => [] as InstagramPost[]),
+    fetchMedia(scan, revalidate, t),
+  ])
+
+  const promos = media
+    .filter((p) => hasTag(p.caption, PROMO_TAG))
+    .map((p) => ({ ...p, source: 'promo' as const, expiresAt: promoExpiry(p).toISOString() }))
+    .filter((p) => new Date(p.expiresAt) > now)
+
+  const curated = media
+    .filter((p) => hasTag(p.caption, CURATED_TAG))
+    .map((p) => ({ ...p, source: 'curated' as const }))
+    // A reel outperforms a flat post, so it earns the earlier cell.
+    .sort((a, b) => Number(b.productType === 'REELS') - Number(a.productType === 'REELS'))
+
+  const out: InstagramPost[] = []
+  const seen = new Set<string>()
+  for (const tier of [stories, promos, curated, media]) {
+    for (const post of tier) {
+      if (out.length >= size) return out
+      if (seen.has(post.id)) continue
+      seen.add(post.id)
+      out.push(post)
+    }
+  }
+  return out
 }
 
 /**
