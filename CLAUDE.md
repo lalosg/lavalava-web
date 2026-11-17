@@ -59,6 +59,49 @@ forward. Editorial numbered section labels (01 — … 08 —).
 ## Build status (audited against real code, Nov 5 2026)
 Steps 1–5 DONE; build clean. Site is slightly AHEAD of earlier notes:
 
+> **Session update — Nov 17 2026: the Instagram grid SHIPPED. The feature is closed in
+> code; what is left is content and three environment variables.**
+>
+> The cascade, the grid and the empty state are all live and measured. `/es` and `/en`
+> carry **`revalidate = 300`** — read from `.next/prerender-manifest.json`, not from the
+> source. That is the real "tiempo real" number: **a promotion appears on the site within
+> five minutes of being posted, with no redeploy.** Behold charged $30/mo to do the same
+> thing once a day.
+>
+> **The grid is two columns on a phone and three from `md`.** It shipped as three
+> everywhere and Lalo was right to reject it: at `33vw` a cell measures **122px on a 390px
+> screen**, and these images are promotional artwork whose entire offer lives in their own
+> typography. Two columns make it 187px.
+>
+> ⚠️ **`sizes` must move with the column count, and that is the half of the fix that is
+> easy to miss.** `grid-cols-2` alone enlarges the box while `next/image` keeps serving the
+> width it computed for `33vw`, so the cell is just an upscale and looks no better. At DPR 3
+> the request goes from ~366px to ~561px of real image only because `sizes` changed too.
+> **Any future change to a `next/image` grid's column count is two edits, never one.**
+>
+> **Decisions Lalo settled:** when nothing is tagged, fill with the most recent posts (not
+> an empty state); **stories rank above promotions**. `#lvlweb` stands as the curated tag —
+> proposed by me, never explicitly chosen, and `#web` was rejected as too common a hashtag
+> to put on a brand account. It is one constant in `lib/instagram.ts` if he wants another.
+>
+> **⚠️ THE ONLY THING BETWEEN THIS AND PRODUCTION IS THREE ENV VARS IN VERCEL.**
+> `.env.local` does not travel with the repo. Without them `showcase()` returns `[]` and the
+> section renders its empty state — correct behaviour, invisible feature. Needed:
+> `INSTAGRAM_ACCESS_TOKEN` (no `NEXT_PUBLIC_`), `INSTAGRAM_USER_ID=17841464811332093`,
+> `INSTAGRAM_TRANSPORT=facebook`. Set them alongside the two owed since September.
+>
+> **Content moved OUT of this project.** Lalo is populating Instagram from a separate Claude
+> app project and returns here to test once it has content. Do not treat the stale feed as a
+> bug to fix in code: the six cells are 2024 promotions carrying **pre-increase prices**,
+> which is exactly what the relaunch is replacing.
+>
+> **Still unverified, and it needs a live story:** whether a Story `permalink` opens for a
+> non-follower. **This is test #1 when Lalo posts one.** If it fails, the fix is to point
+> that cell at the profile instead of the story.
+>
+> `/api/instagram/health` is still useful and must be **deleted before launch** — it exposes
+> the account's structure to anyone who guesses the URL.
+
 > **Session update — Nov 12 2026: Instagram is CONNECTED. Behold is gone, the POC answers,
 > and the token never expires.**
 >
@@ -670,8 +713,8 @@ Steps 1–5 DONE; build clean. Site is slightly AHEAD of earlier notes:
   schema, per-locale metadata, hreflang (es/en/x-default), canonical, OG,
   Twitter, sitemap, robots. Google reviews integration via Places
   (`lib/google-reviews.ts`), `GOOGLE_PLACES_API_KEY` in `.env.local`.
-- Instagram section is built; the live feed is being wired directly against
-  Meta's API (no third-party widget — see Spec §6.2).
+- Instagram section is DONE — a live feed read directly from Meta's API, no
+  third-party widget (see Spec §6.2 and the Nov 17 2026 note).
 
 Nothing from the plan was lost. Remaining = data correctness + sub-page
 build-out + assets (below).
@@ -755,9 +798,10 @@ both the fallback content and the seed data the POS session imports.
    the master in `assets-src/`. Still open: the **favicon** is the create-next-app default
    (`app/favicon.ico`, 25,931 bytes exactly — verified, not guessed) and is fetched on
    every page load. Blocked on the vector logo.
-4. **Instagram feed placeholder** — `InstagramFeed` renders six empty squares in prod.
-   Being replaced by a live promo feed read straight from Meta's API; see Spec §6.2 and
-   the Nov 12 2026 note below. Third-party widgets were evaluated and rejected.
+4. ~~Instagram feed placeholder~~ — **DONE Nov 17 2026.** A live feed read straight from
+   Meta's API, revalidating every 300s; see Spec §6.2 and the Nov 12 / Nov 17 notes.
+   Third-party widgets were evaluated and rejected. **Open: the three env vars in Vercel**,
+   without which the section renders its empty state in production.
 4b. **The wordmark is live text, not the logo.** Header and footer render "LAVALAVA"
    in Canela. Lalo has the final logo and can supply any format; it should be the
    approved SVG, which is also what the type brief's §12 asks for.
@@ -812,7 +856,9 @@ Status as of Sep 27 2026.
 8. **Validate JSON-LD with Google's Rich Results Test** against the live URLs. Locally the
    full set parses: LocalBusiness, Service with 24 named areaServed, OfferCatalog with 24
    priced Offers, BreadcrumbList and per-page FAQPage.
-9. Instagram: the placeholder still renders six empty squares in prod.
+9. **Instagram env vars in Vercel** — `INSTAGRAM_ACCESS_TOKEN`, `INSTAGRAM_USER_ID`,
+   `INSTAGRAM_TRANSPORT`. The feed is built and live locally; without these it degrades to
+   its empty state. Also **delete `/api/instagram/health`** before the domain switch.
 
 **Post-launch**
 10. Verify GBP hours/NAP match the site exactly (consistency is an AEO signal).
@@ -947,23 +993,48 @@ per layer.
 
 ## NEXT SESSION — start here (written Nov 11 2026)
 
-The hero and the services block are both closed. What is left to launch is mostly
-**assets and three things outside this repo**, not design work.
+**⚠️ READ THIS FIRST, written Nov 17 2026 — the brief for the next session is FRONT END.**
+Lalo's words closing that session: *"Inicia otra sesión para continuar con los pendientes
+del sitio. Priorizando lo que hace falta en el frontend."* Instagram is closed in code and
+its remaining work is content, which he is doing in a separate project. **Do not reopen it.**
 
-**A. Two placeholders that make production look broken, and need no asset from anyone:**
-1. **Instagram — CONNECTED Nov 12 2026; what remains is the grid.** The integration
-   works end to end against the real account (see the Nov 12 session note for the
-   transport, the permissions and the setup traps). `lib/instagram.ts` reads it and
-   `/api/instagram/health` proves it. Still to do:
-   - **Two decisions that are Lalo's**, asked and not yet answered: keep `#promo` as the
-     contract or choose a quieter tag; and confirm the no-promos fallback (proposal:
-     heading plus profile link, no grid, never empty squares — it is not hypothetical,
-     there are zero promos today).
-   - Then build the grid: `*.cdninstagram.com` into `next.config` `remotePatterns`, posts
-     deep-linked to `permalink`, like counts read-only and **null-safe** (absent ≠ zero).
-   - **⚠️ The account has not posted since 2024-05-10.** The section can only show what
-     exists. This is the site waiting on the social leg of the relaunch, not a bug.
-   - Delete `/api/instagram/health` once the feed ships.
+**The front-end queue, in the order it should be worked:**
+
+1. **`DeliverySection` — the one genuinely broken layout left, and it needs nothing from
+   anyone.** It is a single `max-w-sm` column inside a 1152px container, so on desktop the
+   right 60% is empty navy. It was clearly drawn as two columns with the photograph on the
+   right. **Lay the grid out so only the file is missing** — the striped
+   "FOTO — recogida a domicilio" placeholder can sit in the right column until
+   `public/images/delivery.jpg` (1200x900) arrives. This is the highest-value front-end
+   item on the list: it is visible, it is desktop, and it is not blocked.
+
+2. **The desktop services grid.** The mobile sequence got weeks of attention and is closed;
+   the 3×2 grid is still the original apart from its skin and its entrance. If design work
+   resumes anywhere, it is here.
+
+3. **The two open design moves**, both still untouched, from the diagnosis further up this
+   file: break the structural repetition (9 sections, 9 times the same eyebrow + h2 +
+   content shape) and typographic contrast (19 of 27 headlines at one size). These are the
+   answer to "the site reads flat", and they are structural, not decorative.
+
+**Blocked on assets Lalo generates — do NOT derive them from what he has supplied:** the
+vector logo (unlocks both wordmarks, `app/icon.svg` and `app/apple-icon.png`, and retires
+the create-next-app favicon), and `delivery.jpg`. See table B below.
+
+**Before touching any full-screen layout**, read the ⚠️ viewport rule in the Nov 6 note and
+run `scripts/svc-invariants.js` against the current build, so a regression shows immediately.
+
+---
+
+**A. Status of the two placeholders that made production look broken:**
+1. ~~**Instagram**~~ — **DONE Nov 17 2026.** Connected, cascaded, gridded and measured; see
+   the Nov 12 and Nov 17 session notes. What remains is **not front-end work**:
+   - **Three env vars in Vercel** (`INSTAGRAM_ACCESS_TOKEN`, `INSTAGRAM_USER_ID`,
+     `INSTAGRAM_TRANSPORT`) — Lalo's, and the only thing between this and production.
+   - **Content**, which Lalo is populating from a separate project. He returns here to
+     test once Instagram has posts. The stale 2024 feed is not a bug.
+   - **Test #1 on his return:** does a Story `permalink` open for a non-follower.
+   - **Delete `/api/instagram/health`** before launch.
 
 2. **Servicio a domicilio.** Two problems and only one is the missing photo:
    `DeliverySection` is a **single `max-w-sm` column inside a 1152px container**, so on

@@ -278,11 +278,33 @@ proved it's the highest-leverage part.
 - **No operational cost after all.** The unified-login System User token **never
   expires**, which removed the 60-day refresh, the scheduled job and the Supabase
   persistence that this section previously specified.
-- **Performance:** below the fold, server-rendered, zero third-party JS.
-- **Fallback:** when no promotion is published, or the fetch fails, the section
-  degrades with intent — heading, description and the follow link, with the grid
-  dropped entirely. It must never render empty squares.
+- **SHIPPED Nov 17 2026. The selection is a four-tier cascade over six cells,
+  settled with Lalo:** live stories first, then promotions still within their
+  `Vigencia:` date (no minimum, no maximum), then posts tagged `#lvlweb` as
+  curated filler with reels preferred, then the most recent posts. Each tier
+  fills whatever the one above left empty, and nothing repeats.
+- **Expiry is written in the caption, not in code:** `Vigencia: DD/MM/AAAA`,
+  parsed against Monterrey time (UTC-6 year round — Nuevo León kept no DST).
+  It is NOT a hashtag: Instagram hashtags accept only letters, digits and
+  underscores, so `#vigencia30/01/27` silently breaks at the slash. A promotion
+  with no date gets 30 days.
+- **Cadence, measured from the build manifest:** the page carries
+  `revalidate = 300`, so a new promotion appears within five minutes of being
+  posted, with no redeploy.
+- **Performance:** below the fold, server-rendered, zero third-party JS. The
+  grid is **two columns on a phone and three from `md`** — at `33vw` a cell is
+  122px on a 390px screen, too small to read artwork whose offer lives in its
+  own typography. ⚠️ `sizes` must change with the column count or `next/image`
+  keeps serving the narrower width and the larger cell is only an upscale.
+- **Fallback:** when the token is absent or the fetch fails, the section
+  degrades with intent — heading, the `emptyNote` copy and the follow link, with
+  the grid dropped entirely. It must never render empty squares. Note this is
+  deliberately NOT the no-promotions case: with nothing tagged, the cascade
+  falls through to recent posts rather than showing nothing.
 - Follow CTA → `https://instagram.com/lavalava.vip`.
+- **Still owed before launch:** the three env vars in Vercel, deleting
+  `/api/instagram/health`, and verifying a Story `permalink` opens for a
+  non-follower.
 
 ### 6.3 Google Map — embedded interactive
 - Section 07: embedded interactive Google Map (Maps Embed API iframe, or the
