@@ -10,8 +10,9 @@ interface InstagramFeedProps {
 }
 
 /**
- * The showcase grid: three columns of square cells, same geometry the
- * placeholder had.
+ * The showcase grid: two columns on a phone, three from md. Six cells either
+ * way — at 33vw a thumbnail on a 390px screen is 122px, too small to read a
+ * promotion's own typography, which is the only thing these images carry.
  *
  * Every cell is a link to the post's `permalink`, because the like and the
  * follow can only happen on Instagram — Meta exposes no like endpoint to any
@@ -23,7 +24,7 @@ interface InstagramFeedProps {
  */
 export function InstagramFeed({ posts, storyLabel, promoLabel }: InstagramFeedProps) {
   return (
-    <ul className="grid grid-cols-3 gap-2 list-none p-0 m-0">
+    <ul className="grid grid-cols-2 md:grid-cols-3 gap-2 list-none p-0 m-0">
       {posts.map((post) => {
         const label =
           post.source === 'story' ? storyLabel : post.source === 'promo' ? promoLabel : null
@@ -41,7 +42,7 @@ export function InstagramFeed({ posts, storyLabel, promoLabel }: InstagramFeedPr
                   src={post.imageUrl}
                   alt={firstLine(post.caption)}
                   fill
-                  sizes="(max-width: 767px) 33vw, 384px"
+                  sizes="(max-width: 767px) 50vw, 384px"
                   className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                 />
               )}
