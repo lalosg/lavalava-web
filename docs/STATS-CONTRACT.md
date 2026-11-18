@@ -74,49 +74,37 @@ Consequences, all of them wanted:
 Precedent: `prices.json` serves raw prices and `lib/prices.ts` applies
 `activePromo()` and its `validUntil` logic at render. Same shape of contract.
 
-## 3. Payload
+## 3. Payload — v3, authoritative
 
-```jsonc
+```json
 {
-  "version": 1,
-  "generatedAt": "2026-11-18T09:00:00.000Z",
-
-  /** First ticket in the window these totals cover. Required: a cumulative
-      figure with no start date is a vague claim, and the site renders
-      "desde <year>" next to it. */
-  "since": "2019-03-01",
-
-  "customers": {
-    /** Every customer record, migrated ones included. The current 1,300+. */
-    "registered": 1333,
-    /** Customers with at least one ticket IN the POS era. This is the only
-        honest denominator for any retention rate, because the ~1,333 rows
-        migrated out of Drupal arrived without ticket history and would count
-        as "never returned". */
-    "withHistory": 0,
-    /** Of `withHistory`, those with 2 or more tickets. Not used by the launch
-        band; included so a retention rate never needs a schema change. */
-    "returning": 0
-  },
-
-  "volume": {
-    /** Tickets. One ticket may carry several service lines. */
-    "orders": 0,
-    /** Service lines across all tickets. Larger than `orders` and still true —
-        the site must label whichever it renders. */
-    "serviceLines": 0,
-    /** Total kilograms billed on per-kilo laundry. Drives the wash/dry/fold
-        term of the hours estimate. */
-    "kgWashed": 0,
-    /** Total garments billed on press-per-piece. Drives the ironing term. */
-    "garmentsPressed": 0
-  }
+  "version": 3,
+  "generatedAt": "2026-11-18T21:43:40.472Z",
+  "since": "2024-03-12",
+  "customers": 1594,
+  "orders": 10190,
+  "hoursSaved": 23582
 }
 ```
 
-Counts are integers; `kgWashed` may carry decimals (the POS bills to 3 places).
-**Aggregates only — never a row, a name or anything per-customer.** This file is
-world-readable.
+151 bytes. Six flat fields, every one of them with a single destination in the
+trust bar. **Nothing is nested and nothing is unused** — the sections below record
+how it got this small and why each survivor earned its place.
+
+| field | feeds | note |
+|---|---|---|
+| `version` | nothing visible | the consumer gates on it |
+| `generatedAt` | nothing visible | **the one deliberate exception** to "only what is displayed": without it a frozen file is invisible. If the nightly run jams, the figures sit still and nobody ever finds out. Operational metadata, not business data. |
+| `since` | `140 semanas` | the opening date, 2024-03-12, confirmed by Lalo as the real first sale. Published as a **date, not a week count**, because it is a constant: the site recomputes the weeks every render, so they stay right even if a nightly run fails. |
+| `customers` | `1,594 clientes` | server-side `count(*)` |
+| `orders` | `10,190 pedidos` | server-side `count(*)`, Drupal and POS eras both |
+| `hoursSaved` | `23,582 horas` | computed inside the POS from kilos and pressed garments, **neither of which is published** |
+
+The fourth cell, `140 semanas`, carries no field of its own — it is derived from
+`since` at render time.
+
+The Google rating and review count are **not here**. They come straight from
+Places through `lib/google-reviews.ts`.
 
 ## 4. Rules for the consumer
 
@@ -330,3 +318,46 @@ minimisation rule above, if it stays unrendered it should come out of the file.
 - Ambiguous area codes (8 codes, 10 numbers) return `null` rather than being
   assigned to the nearest plausible state. An invented state is worse than a
   declared gap, and none of them would have changed the count.
+
+
+---
+
+## 9. v3 — the last free moment, taken
+
+Cut Nov 18 2026, before `lib/stats.ts` existed. **The website consumed nothing
+yet, so the shape could be made exactly right at no coordination cost.** After a
+consumer ships, that stops being true.
+
+Dropped from the payload *and from the code behind it*: `origins` entirely, and
+with it the whole phone-origin module — E.164 parsing, the area-code-to-state
+table, country-code mapping, the length-certainty filter and the stripping of
+Mexico's pre-2019 mobile `1`. Deleted with `git rm`, not left dormant. **A module
+nobody calls is debt that looks like an asset**, and git remembers it if it is
+ever wanted.
+
+Also gone: the `customers{}` and `volume{}` wrappers, each of which held exactly
+one key — structure built for a future that was then decided against.
+
+The POS side now has tests that fail if any retired field returns, **including a
+search for the bare values in case one comes back under a different name**, and
+tests that pin the floor (23,574.98 publishes as 23,574).
+
+### Why `origins` died
+
+`32 of 32 states` was briefly the fourth cell and was rejected by Lalo on two
+grounds, both correct and both now part of the criteria for any future figure:
+
+1. **It can never change again.** A number frozen for good is dead on the page,
+   however pleasing. This is the same objection that killed "24 colonias", and it
+   is now an explicit requirement: **a figure in this band must move.**
+2. **35 countries was not credible** — surprising enough that the owner himself
+   doubted it. A figure that provokes "really?" buys suspicion, not trust, and
+   that alone is enough to drop one without further analysis.
+
+### The count discipline that outlived the query
+
+PostgREST's silent 1,000-row cap was discovered in the phone query, which no
+longer exists. **The lesson has to survive it.** Both remaining figures come from
+a server-side `count(*)` inside `website_stats()`, verified against ground truth
+rather than inferred — and `orders` at 10,190 is its own proof, since anything
+fetching rows would have returned 1,000.

@@ -1,16 +1,8 @@
 {
-  "version": 2,
-  "generatedAt": "2026-11-18T19:35:35.816Z",
+  "version": 3,
+  "generatedAt": "2026-11-18T21:43:40.472Z",
   "since": "2024-03-12",
-  "customers": {
-    "registered": 1593
-  },
-  "volume": {
-    "orders": 10186
-  },
-  "hoursSaved": 23574,
-  "origins": {
-    "countries": 35,
-    "states": 32
-  }
+  "customers": 1594,
+  "orders": 10190,
+  "hoursSaved": 23582
 }
