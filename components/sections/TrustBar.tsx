@@ -17,9 +17,8 @@ interface Props {
 }
 
 /**
- * Thin lineal marks, 1.5 stroke, in the brand teal — the same treatment the delivery
- * checks and the Instagram mark already use, so these read as part of the system rather
- * than as stock iconography.
+ * Thin lineal marks, 1.5 stroke, the same treatment the delivery checks and the Instagram
+ * mark already use, so these read as part of the system rather than as stock iconography.
  *
  * They sit ABOVE the figure, never beside it: in the phone's 2x2 a cell is 167px, and an
  * icon alongside "10,190" at 40px does not fit without shrinking the number, which is the
@@ -51,10 +50,11 @@ const ICON = {
 } as const
 
 /**
- * teal-soft, not the brand teal: at 28px on navy the brand value reads as a smudge beside
- * a 40px figure. This is still the quietest the mark can be and still be seen.
+ * teal-deep, the text-only token, not the brand teal — measured, not chosen by eye: the
+ * brand value sits at 3.08:1 against sand, where a 1.5px stroke fades out. teal-deep gives
+ * 3.59:1 and clears the 3:1 floor for non-text contrast.
  */
-const ICON_STROKE = '#799AA0'
+const ICON_STROKE = '#557478'
 
 function Icon({ name }: { name: keyof typeof ICON }) {
   return (
@@ -113,7 +113,7 @@ export async function TrustBar({ t, locale, full = false }: Props) {
   ]
 
   return (
-    <section className={`bg-navy section-px ${full ? 'py-16 md:py-20' : 'py-10 md:py-12'}`}>
+    <section className={`bg-sand section-px ${full ? 'py-16 md:py-20' : 'py-10 md:py-12'}`}>
       <div className="max-w-6xl mx-auto">
         {full && (
           <>
@@ -121,31 +121,37 @@ export async function TrustBar({ t, locale, full = false }: Props) {
                 Source Sans, not Canela: the figure counts up, and tabular figures are what
                 keep the glyph widths from jittering while it does. */}
             <div className="text-center">
-              <p className="eyebrow text-teal-soft mb-6">{t.trust.hoursEyebrow}</p>
+              {/* ⚠️ The only eyebrow on the site that is not teal-deep, and it is measured,
+                  not a preference: teal-deep sits at 3.59:1 against sand, and at 13px this
+                  is normal text, which needs 4.5. ink/70 gives 4.85. The ! is required
+                  because .eyebrow sets `color` itself in globals.css.
+                  Note the floor moved too — ink/65 is the documented floor on BONE and
+                  fails on sand at 4.22, because sand is the darker surface. */}
+              <p className="eyebrow !text-ink/70 mb-6">{t.trust.hoursEyebrow}</p>
 
-              <p className="font-sans font-semibold text-bone leading-none tracking-tight">
+              <p className="font-sans font-semibold text-ink leading-none tracking-tight">
                 <span className="text-[3.5rem] md:text-[5.5rem] tabular-nums">
                   <CountUp value={figures.hoursSaved} group />
                 </span>
-                <span className="text-2xl md:text-4xl text-bone/55 ml-3">{t.trust.hoursUnit}</span>
+                <span className="text-2xl md:text-4xl text-ink/70 ml-3">{t.trust.hoursUnit}</span>
               </p>
 
               {/* The statement carries its emphasis in weight, not in the display face:
                   only Canela Regular is licensed, so there is no bold Canela to reach for
                   and faux-bolding a licensed face is not an option. */}
-              <p className="font-sans font-semibold text-lg md:text-2xl text-bone leading-snug mt-7 mx-auto max-w-2xl [text-wrap:balance]">
+              <p className="font-sans font-semibold text-lg md:text-2xl text-ink leading-snug mt-7 mx-auto max-w-2xl [text-wrap:balance]">
                 {t.trust.hoursStatement}
               </p>
 
               {/* text-wrap:balance so the two lines come out even instead of leaving a
                   short orphan line — the browser does the line-breaking the reference
                   mock-up did by hand, and it keeps working in English and at every width. */}
-              <p className="font-sans text-base md:text-body text-bone/55 leading-relaxed mt-4 mx-auto max-w-2xl [text-wrap:balance]">
+              <p className="font-sans text-base md:text-body text-ink/70 leading-relaxed mt-4 mx-auto max-w-2xl [text-wrap:balance]">
                 {t.trust.hoursNote}
               </p>
             </div>
 
-            <div className="h-px bg-bone/15 my-12 md:my-14" aria-hidden="true" />
+            <div className="h-px bg-ink/15 my-12 md:my-14" aria-hidden="true" />
           </>
         )}
 
@@ -155,10 +161,10 @@ export async function TrustBar({ t, locale, full = false }: Props) {
           {cells.map((cell) => (
             <li key={cell.key} className="text-center">
               <Icon name={cell.icon} />
-              <p className="font-sans font-semibold text-bone leading-none tracking-tight text-[2rem] md:text-[2.5rem] tabular-nums">
+              <p className="font-sans font-semibold text-ink leading-none tracking-tight text-[2rem] md:text-[2.5rem] tabular-nums">
                 {cell.value}
               </p>
-              <p className="font-sans text-[13px] font-semibold uppercase tracking-[0.12em] text-bone/50 mt-3">
+              <p className="font-sans text-[13px] font-semibold uppercase tracking-[0.12em] text-ink/70 mt-3">
                 {cell.label}
               </p>
             </li>
