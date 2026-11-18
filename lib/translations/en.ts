@@ -53,9 +53,9 @@ export const en: Translations = {
     hoursStatement: 'Recovered, together. More time for what matters.',
     hoursNote:      'Our services have helped our community spend less time washing, drying, ironing and folding their clothes.',
     ratingLabel:  '{n} Google reviews',
-    customersLabel: 'customers',
-    ordersLabel:  'orders',
-    weeksLabel:   'weeks in Distrito Tec',
+    customersLabel: 'Happy customers',
+    ordersLabel:    'Services completed',
+    weeksLabel:     'Weeks at your service',
   },
   services: {
     eyebrow:  'Services',

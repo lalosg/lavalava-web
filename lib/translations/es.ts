@@ -51,9 +51,9 @@ export const es = {
     hoursStatement: 'Recuperadas, entre todos. Más tiempo en lo que importa.',
     hoursNote:      'Con nuestros servicios hemos ayudado a nuestra comunidad a dedicar menos tiempo a lavar, secar, planchar y doblar sus prendas.',
     ratingLabel:  '{n} reseñas en Google',
-    customersLabel: 'clientes',
-    ordersLabel:  'pedidos',
-    weeksLabel:   'semanas en Distrito Tec',
+    customersLabel: 'Clientes satisfechos',
+    ordersLabel:    'Servicios realizados',
+    weeksLabel:     'Semanas a sus órdenes',
   },
   services: {
     eyebrow:  'Servicios',
