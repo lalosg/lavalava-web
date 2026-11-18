@@ -121,13 +121,18 @@ export async function TrustBar({ t, locale, full = false }: Props) {
                 Source Sans, not Canela: the figure counts up, and tabular figures are what
                 keep the glyph widths from jittering while it does. */}
             <div className="text-center">
-              {/* ⚠️ The only eyebrow on the site that is not teal-deep, and it is measured,
-                  not a preference: teal-deep sits at 3.59:1 against sand, and at 13px this
-                  is normal text, which needs 4.5. ink/70 gives 4.85. The ! is required
-                  because .eyebrow sets `color` itself in globals.css.
-                  Note the floor moved too — ink/65 is the documented floor on BONE and
-                  fails on sand at 4.22, because sand is the darker surface. */}
-              <p className="eyebrow !text-ink/70 mb-6">{t.trust.hoursEyebrow}</p>
+              {/* Canela, to rhyme with the hero: the H1 up there is this exact phrase,
+                  "Más tiempo\npara ti.", in the same face and the same sentence case.
+                  ⚠️ This is NOT the `.eyebrow` class any more and must not go back to it.
+                  Canela never sets below 24px — a hard rule of the type system — and the
+                  eyebrow is 13px, uppercase and tracked at 0.20em, which is a sans idiom.
+                  Wearing the display face at that size would break the rule twice over.
+                  So it steps up to 24/32 and drops the tracking, because Canela headlines
+                  carry none. Muted to ink/70 (4.85:1 on sand) so the figure below still
+                  leads; sand is darker than bone, where the documented floor is ink/65. */}
+              <p className="font-fraunces text-2xl md:text-[2rem] text-ink/70 leading-snug mb-6">
+                {t.trust.hoursEyebrow}
+              </p>
 
               <p className="font-sans font-semibold text-ink leading-none tracking-tight">
                 <span className="text-[3.5rem] md:text-[5.5rem] tabular-nums">
