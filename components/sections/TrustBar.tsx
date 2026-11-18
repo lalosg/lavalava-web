@@ -16,6 +16,65 @@ interface Props {
   full?: boolean
 }
 
+/**
+ * Thin lineal marks, 1.5 stroke, in the brand teal — the same treatment the delivery
+ * checks and the Instagram mark already use, so these read as part of the system rather
+ * than as stock iconography.
+ *
+ * They sit ABOVE the figure, never beside it: in the phone's 2x2 a cell is 167px, and an
+ * icon alongside "10,190" at 40px does not fit without shrinking the number, which is the
+ * one thing this redesign exists to avoid.
+ *
+ * aria-hidden throughout. Each one duplicates a label that is already read out, so a
+ * screen reader announcing "star, 5.0, 63 reseñas en Google" would only add noise.
+ */
+const ICON = {
+  star: <path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.9z" />,
+  person: (
+    <>
+      <circle cx="12" cy="8" r="3.2" />
+      <path d="M5.5 19.5c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5" />
+    </>
+  ),
+  bag: (
+    <>
+      <path d="M6 8h12l1 11.5H5z" />
+      <path d="M9 8V6.2a3 3 0 016 0V8" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="3.5" y="5.5" width="17" height="15" rx="1.5" />
+      <path d="M8 3v4M16 3v4M3.5 10.5h17" />
+    </>
+  ),
+} as const
+
+/**
+ * teal-soft, not the brand teal: at 28px on navy the brand value reads as a smudge beside
+ * a 40px figure. This is still the quietest the mark can be and still be seen.
+ */
+const ICON_STROKE = '#799AA0'
+
+function Icon({ name }: { name: keyof typeof ICON }) {
+  return (
+    <svg
+      width="28"
+      height="28"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={ICON_STROKE}
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="mx-auto mb-4"
+      aria-hidden="true"
+    >
+      {ICON[name]}
+    </svg>
+  )
+}
+
 export async function TrustBar({ t, locale, full = false }: Props) {
   const [{ rating, count }, figures] = await Promise.all([
     fetchGoogleRating(locale),
@@ -29,21 +88,25 @@ export async function TrustBar({ t, locale, full = false }: Props) {
     // climbing reads as the rating. Only the tallies animate.
     {
       key: 'rating',
+      icon: 'star' as const,
       value: <span className="tabular-nums">{rating.toFixed(1)}</span>,
       label: t.trust.ratingLabel.replace('{n}', count.toLocaleString('en-US')),
     },
     {
       key: 'customers',
+      icon: 'person' as const,
       value: <CountUp value={figures.customers} group />,
       label: t.trust.customersLabel,
     },
     {
       key: 'orders',
+      icon: 'bag' as const,
       value: <CountUp value={figures.orders} group />,
       label: t.trust.ordersLabel,
     },
     {
       key: 'weeks',
+      icon: 'calendar' as const,
       value: <CountUp value={figures.weeksOpen} group />,
       label: t.trust.weeksLabel,
     },
@@ -78,6 +141,7 @@ export async function TrustBar({ t, locale, full = false }: Props) {
         <ul className="grid grid-cols-2 md:grid-cols-4 gap-y-10 gap-x-4 list-none p-0 m-0">
           {cells.map((cell) => (
             <li key={cell.key} className="text-center">
+              <Icon name={cell.icon} />
               <p className="font-sans font-semibold text-bone leading-none tracking-tight text-[2rem] md:text-[2.5rem] tabular-nums">
                 {cell.value}
               </p>
