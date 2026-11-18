@@ -1,6 +1,7 @@
 # `stats.json` — the trust-bar numbers contract
 
-**Status:** proposed Nov 18 2026, not yet implemented on either side.
+**Status:** LIVE since Nov 18 2026. The POS publishes it nightly at 22:00 Monterrey,
+in the same run as `prices.json`. The website does not consume it yet.
 **Producer:** the POS (`lavalava-pos`). **Consumer:** this repo's `TrustBar`.
 **Mirror of record:** this file should be copied into
 `~/Documents/projects/POS/docs/WEBSITE-CONTRACT-HANDOFF.md` alongside the
@@ -116,8 +117,12 @@ world-readable.
    down. A payload reporting fewer customers or kilos than the committed
    fallback means a partial scan or a broken query, not a quiet month. Reject it
    and keep the previous figures.
-4. **Round DOWN, in the site, at render.** 48,000 — never 48,732. A round,
-   conservative number survives scrutiny; a precise one invites an audit.
+4. **Round measured counts EXACTLY; round the derived figure DOWN.** This split
+   matters and the first draft of this rule missed it. `registered` and `orders`
+   are counted, not estimated — showing 1,593 is both more credible and more
+   impressive than "1,500+", and it is auditable against the POS. The hours
+   figure is an estimate built on coefficients, so it goes down hard to the
+   nearest thousand: 23,000, never 23,562.
 5. **Say it is an equivalence.** The hours cell carries `≈` or the word
    "equivalente", and the formula is published on `/a-domicilio`.
 6. **Never into JSON-LD.** The hours figure is marketing copy, not structured
@@ -132,6 +137,19 @@ world-readable.
 const HOURS_PER_KG       = 3 / 6   // wash 1h + dry 1h + fold 1h per 6 kg load
 const HOURS_PER_GARMENT  = 1 / 12  // twelve pressed garments an hour
 ```
+
+Against the first real payload these give **23,562 h**, rounded to 23,000:
+
+```
+45,308.8 kg x (3/6)  = 22,654 h
+10,896    x (1/12)   =    908 h
+```
+
+An earlier draft of this file used 48,000 as an illustration. That was invented
+for the example and is roughly double the truth; nothing was ever written
+against it. **Washing dominates: ironing contributes under 4%.** Retuning the
+ironing coefficient is therefore almost pointless, while the 3h-per-6kg figure
+moves the headline one for one.
 
 Both lean conservative on purpose. Twelve garments an hour is five minutes each,
 which is generous to us — a non-expert ironing a shirt properly takes six to
@@ -150,3 +168,60 @@ back, you switch the load, you hang it.
 Nightly is enough. These are cumulative totals over years; nothing in them moves
 fast enough to justify recomputing on every ticket. The site reads it inside its
 own revalidate window.
+
+---
+
+## 7. The first real payload, and two traps it revealed
+
+Captured Nov 18 2026 into `lib/fallback-stats.json`, verified live (HTTP 200,
+300 bytes, anonymous read, 373 ms):
+
+```json
+{ "since": "2024-03-12",
+  "customers": { "registered": 1593, "withHistory": 498, "returning": 257 },
+  "volume": { "orders": 10183, "serviceLines": 20330,
+              "kgWashed": 45308.8, "garmentsPressed": 10896 } }
+```
+
+Internally consistent: 2.00 lines per order, 4.45 kg per order against a 3 kg
+sales minimum, 316 orders a month across 32 months.
+
+### ⚠️ Trap 1 — `since` does NOT label the customer figures
+
+`since: 2024-03-12` is the first Drupal-era ticket, and the `volume` block spans
+all 32 months from it. **`withHistory` and `returning` do not.** They cover only
+the native-POS era, from 2026-07-06 — about four and a half months. The
+arithmetic proves it: 1,095 of 1,593 registered customers have no history at
+all, which can only be true if the migrated Drupal orders were never linked to
+customer records.
+
+So **never render "257 recurrentes desde 2024"**. It would be false by 28
+months. Note which way this cuts: 51.6% of customers returning inside four and a
+half months is a *better* figure than the same rate over three years, not a
+worse one. If a retention cell is ever built, it needs its own window label and
+the POS should publish that window explicitly.
+
+### ⚠️ Trap 2 — `serviceLines` collides with the hours figure
+
+20,330 and 23,000 sit close enough that two adjacent cells showing them read as
+the same quantity twice. Use `orders` (10,183) in the band: 5.0 / 1,593 /
+10,183 / 23,000 is a real spread, 5.0 / 1,593 / 20,330 / 23,000 is not. This is
+a layout constraint, not a data one, and it is the reason the band shows orders
+despite `serviceLines` being the larger, equally honest number.
+
+### What the POS session had to solve, worth not rediscovering
+
+- **The per-kilo filter goes by the LEAF, not the root category.** `Lavandería`
+  is itself `per_kilo`, but Colchas y Cobertores (16 products), Tennis and
+  Detallado hang off it and are sold by the piece. Filtering by root would have
+  counted comforters as kilos.
+- **`quantity_unit` is not trustworthy.** `Lavado por Kilo` appears as `kg`,
+  `pieza` and `piece` — the fingerprint of two eras. In all of them the quantity
+  really is kilos; the migration's `pieza` label is simply wrong, verified
+  against `subtotal / quantity` landing in the 27–38 range. Trusting the label
+  would have returned 7,638 kg instead of 45,308 — **six times less**.
+- **Ironing had additives mixed in**: Planchado con Almidón (charged over
+  garments already counted), Planchado Express (a surcharge) and hangers. 700
+  units on 10,896 — 6% of inflation.
+- **Zero test tickets**, verified rather than assumed: the migration ends
+  2026-07-04 and native POS starts 2026-07-06 with real consecutive business.

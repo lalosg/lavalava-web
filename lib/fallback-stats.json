@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-18T18:13:43.564Z",
+  "since": "2024-03-12",
+  "customers": {
+    "registered": 1593,
+    "withHistory": 498,
+    "returning": 257
+  },
+  "volume": {
+    "orders": 10183,
+    "serviceLines": 20330,
+    "kgWashed": 45308.8,
+    "garmentsPressed": 10896
+  }
+}
