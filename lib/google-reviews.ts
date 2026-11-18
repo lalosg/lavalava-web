@@ -5,9 +5,34 @@ export interface GoogleReview {
   relativeTime: string
 }
 
-export async function fetchGoogleReviews(locale = 'es'): Promise<GoogleReview[]> {
+export interface GoogleRating {
+  /** 5 for a 5.0 */
+  rating: number
+  /** How many ratings that average is built on. A rating without this is not evidence. */
+  count: number
+}
+
+/**
+ * Verified against the live Places API on 2026-09-24: 5.0 across 63 ratings.
+ *
+ * ⚠️ Used whenever the key is absent or the call fails — which is the state of production
+ * today, because GOOGLE_PLACES_API_KEY exists only on Lalo's machine. Re-verify before
+ * launch rather than assuming it held, and see the release checklist: the key's referrer
+ * allowlist also rejects lavalava.vip, so the live domain will fall back here silently
+ * unless that is fixed first.
+ */
+export const RATING_FALLBACK: GoogleRating = { rating: 5, count: 63 }
+
+/**
+ * One request serves both the reviews and the aggregate.
+ *
+ * The field mask is identical in both callers on purpose: Next caches `fetch` by request,
+ * so asking for the same fields means the two consumers share one cached response and the
+ * Places quota is charged once per revalidation window instead of twice.
+ */
+async function fetchPlace(locale: string): Promise<Record<string, unknown> | null> {
   const apiKey = process.env.GOOGLE_PLACES_API_KEY
-  if (!apiKey) return []
+  if (!apiKey) return null
 
   try {
     const origin = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://lavalava-web.vercel.app'
@@ -17,7 +42,7 @@ export async function fetchGoogleReviews(locale = 'es'): Promise<GoogleReview[]>
       headers: {
         'Content-Type': 'application/json',
         'X-Goog-Api-Key': apiKey,
-        'X-Goog-FieldMask': 'places.reviews',
+        'X-Goog-FieldMask': 'places.reviews,places.rating,places.userRatingCount',
         'Referer': origin,
       },
       body: JSON.stringify({
@@ -28,27 +53,55 @@ export async function fetchGoogleReviews(locale = 'es'): Promise<GoogleReview[]>
       next: { revalidate: 86400 },
     })
 
-    if (!res.ok) return []
+    if (!res.ok) return null
 
     const data = await res.json()
-    const reviews = data.places?.[0]?.reviews ?? []
-
-    return reviews
-      .map((r: Record<string, unknown>) => {
-        // text.text is Google's translation in the requested locale
-        // originalText.text is always the reviewer's original language
-        const text = (r.text as Record<string, string>)?.text
-          ?? (r.originalText as Record<string, string>)?.text
-          ?? ''
-        const author = r.authorAttribution as Record<string, string> | undefined
-        return {
-          name: author?.displayName ?? 'Cliente',
-          text,
-          rating: (r.rating as number) ?? 5,
-          relativeTime: (r.relativePublishTimeDescription as string) ?? '',
-        }
-      })
+    return (data.places?.[0] as Record<string, unknown> | undefined) ?? null
   } catch {
-    return []
+    return null
   }
+}
+
+export async function fetchGoogleReviews(locale = 'es'): Promise<GoogleReview[]> {
+  const place = await fetchPlace(locale)
+  const reviews = (place?.reviews as Record<string, unknown>[] | undefined) ?? []
+
+  return reviews.map((r) => {
+    // text.text is Google's translation in the requested locale
+    // originalText.text is always the reviewer's original language
+    const text = (r.text as Record<string, string>)?.text
+      ?? (r.originalText as Record<string, string>)?.text
+      ?? ''
+    const author = r.authorAttribution as Record<string, string> | undefined
+    return {
+      name: author?.displayName ?? 'Cliente',
+      text,
+      rating: (r.rating as number) ?? 5,
+      relativeTime: (r.relativePublishTimeDescription as string) ?? '',
+    }
+  })
+}
+
+/**
+ * The aggregate behind the trust bar's first cell.
+ *
+ * Falls back rather than throwing, for the same reason the stats module does: a verified
+ * figure from September is a better homepage than no homepage. It is loud about it, because
+ * a silent downgrade here is exactly how the site would end up advertising a rating nobody
+ * has checked in a year.
+ */
+export async function fetchGoogleRating(locale = 'es'): Promise<GoogleRating> {
+  const place = await fetchPlace(locale)
+  const rating = place?.rating
+  const count = place?.userRatingCount
+
+  if (typeof rating !== 'number' || typeof count !== 'number' || count < 1) {
+    console.error(
+      '[reviews] FALLING BACK to the rating verified on 2026-09-24 — Places returned no aggregate ' +
+        '(missing GOOGLE_PLACES_API_KEY, a blocked referrer, or an API failure).',
+    )
+    return RATING_FALLBACK
+  }
+
+  return { rating, count }
 }

@@ -36,18 +36,22 @@ export const es = {
       },
     ],
   },
-  // Verified against the live Google Places API on 2026-09-24: rating 5.0 across 63
-  // ratings. `clients` is the 1,333 customers migrated from Drupal into the POS, stated
-  // conservatively as 1,300+. Both are real figures — do not inflate them, and re-verify
-  // the rating before launch rather than assuming it held.
-  // Split into value + label so the figures can count up. The numbers stay exactly
-  // what they were: 5.0 verified live, 1,300+ from the 1,333 migrated customers.
+  // COPY ONLY — every figure now arrives from a live source, so none of them is typed here.
+  // The rating and its count come from Places via lib/google-reviews.ts; customers, orders
+  // and hours come from the POS's nightly stats.json via lib/stats.ts; the weeks are derived
+  // from the opening date. The old hardcoded 5.0 / 1,300+ are gone, and with them the
+  // 1,333-migrated-customers note that was already stale at 1,594.
+  //
+  // {n} is replaced at render. Keep the labels short and of similar length: on a phone the
+  // four cells sit in a 2x2 at 167px each, and one label running three lines while its
+  // neighbours run one is what makes a stats row look unbalanced.
   trust: {
-    ratingValue:   5,
-    ratingSuffix:  ' ★ en Google',
-    clientsValue:  1300,
-    clientsSuffix: '+ clientes',
-    zone:          'Zona Tec',
+    hoursUnit:    'horas',
+    hoursLead:    'que nuestros clientes no pasaron lavando, tendiendo ni doblando',
+    ratingLabel:  '{n} reseñas en Google',
+    customersLabel: 'clientes',
+    ordersLabel:  'pedidos',
+    weeksLabel:   'semanas en Distrito Tec',
   },
   services: {
     eyebrow:  'Servicios',

@@ -42,14 +42,14 @@ export default async function HomePage({ params }: Props) {
       <HeroSection t={t} locale={params.locale} />
       <WelcomeStrip t={t} />
       <PillarsSection t={t} />
-      <TrustBar t={t} />
+      <TrustBar t={t} locale={params.locale} full />
       <ServicesSection t={t} locale={params.locale} />
       <CareLabelBand t={t} />
       <HowItWorksSection t={t} />
       <DeliverySection t={t} locale={params.locale} />
       <ReviewsSection t={t} googleReviews={googleReviews} />
       <InstagramSection t={t} />
-      <TrustBar t={t} />
+      <TrustBar t={t} locale={params.locale} />
       <LocationSection t={t} locale={params.locale} />
       <FAQSection t={t} />
       <FinalCTASection t={t} />
