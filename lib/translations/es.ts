@@ -46,8 +46,10 @@ export const es = {
   // four cells sit in a 2x2 at 167px each, and one label running three lines while its
   // neighbours run one is what makes a stats row look unbalanced.
   trust: {
-    hoursUnit:    'horas',
-    hoursLead:    'que nuestros clientes no pasaron lavando, tendiendo ni doblando',
+    hoursEyebrow:   'Más tiempo para ti.',
+    hoursUnit:      'horas',
+    hoursStatement: 'Recuperadas, entre todos. Más tiempo en lo que importa.',
+    hoursNote:      'Con nuestros servicios hemos ayudado a nuestra comunidad a dedicar menos tiempo a lavar, secar, planchar y doblar sus prendas.',
     ratingLabel:  '{n} reseñas en Google',
     customersLabel: 'clientes',
     ordersLabel:  'pedidos',

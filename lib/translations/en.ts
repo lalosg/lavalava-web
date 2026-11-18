@@ -48,8 +48,10 @@ export const en: Translations = {
   // four cells sit in a 2x2 at 167px each, and one label running three lines while its
   // neighbours run one is what makes a stats row look unbalanced.
   trust: {
-    hoursUnit:    'hours',
-    hoursLead:    'our customers did not spend washing, drying or folding',
+    hoursEyebrow:   'More time for you.',
+    hoursUnit:      'hours',
+    hoursStatement: 'Recovered, together. More time for what matters.',
+    hoursNote:      'Our services have helped our community spend less time washing, drying, ironing and folding their clothes.',
     ratingLabel:  '{n} Google reviews',
     customersLabel: 'customers',
     ordersLabel:  'orders',

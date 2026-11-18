@@ -121,14 +121,27 @@ export async function TrustBar({ t, locale, full = false }: Props) {
                 Source Sans, not Canela: the figure counts up, and tabular figures are what
                 keep the glyph widths from jittering while it does. */}
             <div className="text-center">
+              <p className="eyebrow text-teal-soft mb-6">{t.trust.hoursEyebrow}</p>
+
               <p className="font-sans font-semibold text-bone leading-none tracking-tight">
                 <span className="text-[3.5rem] md:text-[5.5rem] tabular-nums">
                   <CountUp value={figures.hoursSaved} group />
                 </span>
                 <span className="text-2xl md:text-4xl text-bone/55 ml-3">{t.trust.hoursUnit}</span>
               </p>
-              <p className="font-sans text-base md:text-lead text-bone/65 leading-relaxed mt-5 mx-auto max-w-xl">
-                {t.trust.hoursLead}
+
+              {/* The statement carries its emphasis in weight, not in the display face:
+                  only Canela Regular is licensed, so there is no bold Canela to reach for
+                  and faux-bolding a licensed face is not an option. */}
+              <p className="font-sans font-semibold text-lg md:text-2xl text-bone leading-snug mt-7 mx-auto max-w-2xl [text-wrap:balance]">
+                {t.trust.hoursStatement}
+              </p>
+
+              {/* text-wrap:balance so the two lines come out even instead of leaving a
+                  short orphan line — the browser does the line-breaking the reference
+                  mock-up did by hand, and it keeps working in English and at every width. */}
+              <p className="font-sans text-base md:text-body text-bone/55 leading-relaxed mt-4 mx-auto max-w-2xl [text-wrap:balance]">
+                {t.trust.hoursNote}
               </p>
             </div>
 
