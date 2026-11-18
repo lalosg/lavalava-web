@@ -114,6 +114,7 @@ export const en: Translations = {
     eyebrow:     'Pickup & Delivery',
     headline:    'Your clothes,\nwherever you are.',
     description: 'We pick up and deliver to your door. No lines, no waiting. Just send us a message and we handle the rest.',
+    imageAlt:    'Pressed white shirts and wrapped parcels, ready for laundry and dry-cleaning delivery in Distrito Tec.',
     benefits: [
       'Flat-rate pickup and delivery, no surprises',
       'Coverage across 24 Distrito Tec neighbourhoods',

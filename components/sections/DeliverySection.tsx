@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import { RevealOnScroll } from '@/components/ui/RevealOnScroll'
 import { ArrowLabel } from '@/components/ui/ArrowLabel'
 import { RevealText } from '@/components/motion/RevealText'
@@ -85,22 +86,24 @@ export function DeliverySection({ t, locale }: Props) {
 
           {/* ── Photograph ──────────────────────────────────────────────────
               4:3 edge to edge on a phone, 4:5 portrait in the desktop column.
-              One master serves both: the phone crop is the central horizontal
-              band of the portrait, so the subject must live in the middle.
+              One file serves both: the phone crop is the central horizontal
+              band of the portrait (object-cover, centre origin), so the stack,
+              the bow and the tag all survive it — verified against the crop.
 
-              When public/images/delivery.jpg lands, this placeholder becomes a
-              next/image with fill + object-cover and
-              sizes="(max-width: 767px) 100vw, 520px" — the wrapper's geometry
-              does not change. */}
+              The master is 1122x1402. That covers the desktop column at DPR 2
+              (1024x1280) outright; on a 430px phone at DPR 3 it is ~13% short
+              of native and the browser upscales. Invisible on a photograph
+              this soft, but it is why a regenerated 1440x1800 would be
+              strictly better. */}
           <RevealOnScroll delay={80}>
-            <div
-              className="-mx-4 md:mx-0 mt-14 md:mt-0 aspect-[4/3] md:aspect-[4/5]
-                         bg-[repeating-linear-gradient(135deg,rgba(247,244,238,0.07)_0px,rgba(247,244,238,0.07)_2px,transparent_2px,transparent_14px)]
-                         border-y md:border border-bone/18 flex items-center justify-center"
-            >
-              <span className="text-xs text-bone/50 font-sans tracking-eyebrow uppercase text-center px-4">
-                FOTO — recogida a domicilio
-              </span>
+            <div className="relative -mx-4 md:mx-0 mt-14 md:mt-0 aspect-[4/3] md:aspect-[4/5] overflow-hidden">
+              <Image
+                src="/images/delivery.jpg"
+                alt={t.delivery.imageAlt}
+                fill
+                sizes="(max-width: 767px) 100vw, 512px"
+                className="object-cover"
+              />
             </div>
           </RevealOnScroll>
         </div>

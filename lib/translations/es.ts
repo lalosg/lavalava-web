@@ -112,6 +112,7 @@ export const es = {
     eyebrow:     'Servicio a domicilio',
     headline:    'Tu ropa, donde\nestés.',
     description: 'Recogemos y entregamos en tu puerta. Sin filas, sin esperas. Solo mándanos un mensaje y nosotros nos encargamos del resto.',
+    imageAlt:    'Camisas blancas planchadas y paquetes envueltos, listos para entrega a domicilio de lavandería y tintorería en Distrito Tec.',
     benefits: [
       'Recolección y entrega con tarifa fija, sin sorpresas',
       'Cobertura en 24 colonias del Distrito Tec',

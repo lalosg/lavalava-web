@@ -821,8 +821,9 @@ question, but not sourced from anything):
   A real walking time would be a strong line to have.
 
 ## Files still needed from Lalo
-- `public/images/delivery.jpg` — the pickup/delivery photo. `DeliverySection` still renders
-  the striped "FOTO — recogida a domicilio" placeholder until it exists.
+- ~~`public/images/delivery.jpg`~~ — **DONE Nov 18 2026.** Lalo supplied it; 1122x1402
+  (4:5), JPEG q85, 428 KB, master in `assets-src/delivery-master.png`. `public/` now holds
+  fourteen files, not thirteen.
 - ~~`public/images_backup/` sits inside `public/`~~ — **moved Nov 11 2026** to
   `assets-src/images-anteriores/`. `public/` now holds exactly the thirteen files the
   site serves; keep it that way.
@@ -1000,13 +1001,22 @@ its remaining work is content, which he is doing in a separate project. **Do not
 
 **The front-end queue, in the order it should be worked:**
 
-1. **`DeliverySection` — the one genuinely broken layout left, and it needs nothing from
-   anyone.** It is a single `max-w-sm` column inside a 1152px container, so on desktop the
-   right 60% is empty navy. It was clearly drawn as two columns with the photograph on the
-   right. **Lay the grid out so only the file is missing** — the striped
-   "FOTO — recogida a domicilio" placeholder can sit in the right column until
-   `public/images/delivery.jpg` (1200x900) arrives. This is the highest-value front-end
-   item on the list: it is visible, it is desktop, and it is not blocked.
+1. ~~**`DeliverySection`**~~ — **DONE Nov 18 2026, photograph and all.** Two columns from
+   md (text left, 4:5 photograph right), one stack on a phone with the photograph last and
+   full bleed at 4:3. Measured in Chrome: 1440 → two 512px columns, image 512x640,
+   overflow 0; below md → image spans x=0 to the viewport edge, ratio 1.333, overflow 0.
+   - **One file serves both crops** because the phone shows the central horizontal band of
+     the portrait (`object-cover`, centre origin). The subject must live in that band —
+     the top and bottom fifths are cut on a phone. Verified against the real crop before
+     installing, not after.
+   - ⚠️ **The mobile bleed is negative margins (`-mx-4`), NOT the services ribbon's
+     `w-screen left-1/2 -translate-x-1/2`.** That trick lives in a transform and the
+     element sits inside a `RevealOnScroll` whose entrance writes `transform`, which would
+     erase it. Same class of bug as the `.svc-ribbon` one, caught before it shipped.
+   - The master is 1122x1402, below the 1440x1800 asked for. It covers the desktop column
+     at DPR 2 outright; on a 430px phone at DPR 3 it is ~13% short and the browser
+     upscales — invisible on a photograph this soft. A regenerated 1440x1800 is strictly
+     better but not needed.
 
 2. **The desktop services grid.** The mobile sequence got weeks of attention and is closed;
    the 3×2 grid is still the original apart from its skin and its entrance. If design work
@@ -1047,7 +1057,7 @@ supplied.** Stated explicitly Nov 10 2026.
 |---|---|---|---|
 | **Vector logo** | — | SVG, transparent, single colour | header + footer wordmarks, today live text |
 | Mark alone | vector + 180x180 | SVG + PNG | `app/icon.svg`, `app/apple-icon.png`. **The wave only** — at 16px the lockup is a smudge |
-| `delivery.jpg` | **1200x900** (4:3) | JPEG | drawn at 384px; 1200 covers DPR 3 |
+| ~~`delivery.jpg`~~ | ~~1200x900~~ | — | **DONE Nov 18 2026** — supplied at 1122x1402 (4:5); the layout changed to two columns, so the spec changed with it |
 | ~~Instagram grid~~ | — | — | **not needed** — the live feed replaces the curated grid |
 The vector logo unlocks three of these at once; it is the one to ask for first.
 
