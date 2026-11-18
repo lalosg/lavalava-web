@@ -1,16 +1,16 @@
 {
-  "version": 1,
-  "generatedAt": "2026-11-18T18:13:43.564Z",
+  "version": 2,
+  "generatedAt": "2026-11-18T19:35:35.816Z",
   "since": "2024-03-12",
   "customers": {
-    "registered": 1593,
-    "withHistory": 498,
-    "returning": 257
+    "registered": 1593
   },
   "volume": {
-    "orders": 10183,
-    "serviceLines": 20330,
-    "kgWashed": 45308.8,
-    "garmentsPressed": 10896
+    "orders": 10186
+  },
+  "hoursSaved": 23574,
+  "origins": {
+    "countries": 35,
+    "states": 32
   }
 }

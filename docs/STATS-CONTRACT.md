@@ -34,16 +34,30 @@ https://ljtdsckotxpkkmjmmlpp.supabase.co/storage/v1/object/public/website/stats.
 
 ## 2. The division of labour — the one rule that matters
 
+> **⚠️ REVERSED Nov 18 2026, deliberately. Read this before "restoring" the rule
+> below — it was not abandoned by accident.**
+>
+> The original rule said the POS publishes raw facts (`kgWashed`,
+> `garmentsPressed`) and the website owns the coefficients. **It now publishes
+> `hoursSaved` already computed, and the raw kilos never leave the POS.**
+>
+> The reason is that the rule assumed the inputs were harmless, and they are not.
+> `kgWashed` × the **$38 per-kilo price published on this very site** gives that
+> service line's revenue to the peso. This file is world-readable. Confidentiality
+> beats the convenience of retuning a coefficient without a POS deploy.
+>
+> The coefficients therefore live in `COEFICIENTES_SITIO` in the POS producer,
+> commented as owned by the website and changed on its request. **The cost is
+> real and accepted: the website can no longer independently verify the hours
+> figure.** It takes it on trust from the POS.
+>
+> The original reasoning is kept below because it is still correct for any
+> *non-sensitive* quantity, and because the next person to add a field needs the
+> test: publish the raw fact unless the raw fact leaks something the derived one
+> does not.
+
 **The POS publishes measured facts. The website owns the coefficients and does
-the arithmetic.**
-
-```jsonc
-// ❌ never
-{ "hoursSaved": 48000 }
-
-// ✅ always
-{ "kgWashed": 96120, "garmentsPressed": 11844 }
-```
+the arithmetic — unless the raw fact is itself sensitive.**
 
 `6 kg → 3 h` and `12 garments → 1 h` are **marketing assumptions, not business
 data**. The POS knows how many kilos it washed; it has no business holding an
@@ -246,3 +260,73 @@ despite `serviceLines` being the larger, equally honest number.
   units on 10,896 — 6% of inflation.
 - **Zero test tickets**, verified rather than assumed: the migration ends
   2026-07-04 and native POS starts 2026-07-06 with real consecutive business.
+
+
+---
+
+## 8. v2 — what is published now, and the rules that came with it
+
+Live Nov 18 2026, 253 bytes, anonymous read:
+
+```json
+{ "version": 2, "generatedAt": "...", "since": "2024-03-12",
+  "customers": { "registered": 1593 },
+  "volume":    { "orders": 10186 },
+  "hoursSaved": 23574,
+  "origins":   { "countries": 35, "states": 32 } }
+```
+
+**Removed in v2, from the file AND from the queries that produced them:**
+`kgWashed`, `garmentsPressed`, `serviceLines`, `withHistory`, `returning`.
+Lalo's rule, and the right one: **what is not displayed is not queried and not
+stored.** A field nobody renders is pure liability. The cost — any new cell needs
+another round-trip to the POS — is accepted on purpose.
+
+`version` went to 2 because this is a breaking change. `catalog.json` and
+`prices.json` stay at 1; the three files version independently.
+
+### ⚠️ "Clientes DE 32 estados", never "servicio EN 32 estados"
+
+`origins.states` is derived from the area code of each customer's phone, which
+records **where the number was issued, not where its owner lives**. 61% of the
+Mexican numbers carry an area code outside Nuevo León, and those people walk into
+the counter in Monterrey — they moved and kept the phone.
+
+That makes the figure a measure of **origin**, which is the better story anyway: a
+neighbourhood laundry whose customers come from the whole country. But the
+wording is load-bearing, and somebody will eventually "improve" it into a
+coverage claim, which would be false:
+
+> ✅ "Clientes de los 32 estados del país"
+> ❌ "Damos servicio en 32 estados"
+
+32 of 32 is **completeness, not quantity** — which is why it beat the "20 estados"
+this was expected to return. The copy should let that land rather than bury it in
+a plain count.
+
+### `origins.countries` is published but NOT rendered, and that is a loose end
+
+35 is what the data says without invented filters. Roughly five of those are
+almost certainly capture errors — Marshall Islands with 6 digits, Mauritania as
+`22222…`, Portugal with 6 — so the defensible figure is nearer 30. The band shows
+`states` only, so the dispute never reaches a reader.
+
+**If a country figure is ever rendered, filter objectively** — validate each
+number's national length against that country's numbering plan — and publish
+whatever survives. Never hand-pick which countries look plausible. And by the
+minimisation rule above, if it stays unrendered it should come out of the file.
+
+### Two bugs that nearly shipped, worth generalising
+
+- **PostgREST silently caps reads at 1,000 rows.** The first run reported 24
+  countries instead of 35 because it received 1,000 of 1,593 customers with no
+  error. ⚠️ **The failure mode is the dangerous one: a cap produces a number that
+  is too LOW, and a low number is exactly the one nobody questions.** Any
+  aggregate over this database must paginate, and any count should be
+  sanity-checked against the row count it claims to cover.
+- **Mexico's legacy mobile "1".** Numbers stored before the 2019 change still
+  carry it; without stripping it the area code shifts one digit and a Monterrey
+  customer lands in a state that does not exist.
+- Ambiguous area codes (8 codes, 10 numbers) return `null` rather than being
+  assigned to the nearest plausible state. An invented state is worse than a
+  declared gap, and none of them would have changed the count.
