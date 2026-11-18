@@ -117,14 +117,35 @@ world-readable.
    down. A payload reporting fewer customers or kilos than the committed
    fallback means a partial scan or a broken query, not a quiet month. Reject it
    and keep the previous figures.
-4. **Round measured counts EXACTLY; round the derived figure DOWN.** This split
-   matters and the first draft of this rule missed it. `registered` and `orders`
-   are counted, not estimated — showing 1,593 is both more credible and more
-   impressive than "1,500+", and it is auditable against the POS. The hours
-   figure is an estimate built on coefficients, so it goes down hard to the
-   nearest thousand: 23,000, never 23,562.
-5. **Say it is an equivalence.** The hours cell carries `≈` or the word
-   "equivalente", and the formula is published on `/a-domicilio`.
+4. **Every figure renders EXACTLY, floored to the integer — never rounded up,
+   never rounded off.** `23,562`, not `23,000` and not `23,563`.
+
+   This reverses two earlier drafts of this rule and the reasoning is worth
+   keeping, because "round a soft number" is a reflex that will come back. The
+   objection to precision was false precision: the 3h-per-6kg coefficient
+   carries maybe ±30% of uncertainty, so the last three digits are noise, and
+   printing them looks like a claim to know the figure to the hour.
+
+   **Publishing the formula is what dissolves that objection.** The claim is not
+   "we measured 23,562 hours". It is "by this published formula, over this
+   measured volume, the result is 23,562" — which is exactly true, and which any
+   reader can recompute. The precision is arithmetic, not metrological.
+
+   So the precision is only honest *while rule 2 holds*. **If the formula ever
+   stops being published, this rule reverts to rounding.** They are one decision,
+   not two.
+
+   Two further reasons, both real: a round number reads as marketing and a
+   precise one reads as a query result, and in a row where the other three cells
+   are exact the rounded one is the only cell that looks invented. And the
+   count-up animation needs digits — a counter climbing to 23,000 lands on three
+   zeros.
+5. **The LABEL carries the equivalence, not the figure.** An earlier draft put
+   `≈` on the number; against an exact figure `≈23,562` contradicts itself and
+   reads as a typo. The honesty moves into the wording underneath —
+   "horas que no pasaste lavando" already tells any reasonable reader this is an
+   equivalence about other people's time, not a stopwatch reading — and into the
+   formula published on `/a-domicilio`, which rule 4 now depends on.
 6. **Never into JSON-LD.** The hours figure is marketing copy, not structured
    data. Same discipline that removed `aggregateRating`.
 7. The Google rating and review count do **not** belong here. They stay on
