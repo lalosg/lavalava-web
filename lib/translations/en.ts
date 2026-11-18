@@ -55,7 +55,7 @@ export const en: Translations = {
     ratingLabel:  '{n} Google reviews',
     customersLabel: 'Happy customers',
     ordersLabel:    'Services completed',
-    weeksLabel:     'Weeks at your service',
+    weeksLabel:     'Weeks serving you',
   },
   services: {
     eyebrow:  'Services',
