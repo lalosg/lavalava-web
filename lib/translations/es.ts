@@ -53,7 +53,7 @@ export const es = {
     ratingLabel:  '{n} reseñas en Google',
     customersLabel: 'Clientes satisfechos',
     ordersLabel:    'Servicios realizados',
-    weeksLabel:     'Semanas atendiéndolos',
+    weeksLabel:     'Semanas contigo',
   },
   services: {
     eyebrow:  'Servicios',
