@@ -757,8 +757,8 @@ together and must not be merged. Full contract, types and consumption rules:
 `~/Documents/projects/POS/docs/WEBSITE-CONTRACT-HANDOFF.md`; promotional-price rules in
 `WEBSITE-PROMO-PRICING-PLAN.md`; page intent in `WEBSITE-PAGE-BRIEF.md`.
 
-**The site does not fetch them yet** — it renders committed snapshots in
-`lib/fallback-*.json` through `lib/prices.ts`. Wiring the live fetch is post-launch item 11.
+**`prices.json` is read live** by `lib/prices.ts` (hourly revalidate; `fallback-prices.json` is only
+the safety net). `catalog.json` is not read: page copy and coverage still live in this repo.
 
 **Content freedom (Lalo, Sep 2026):** *"CMS content and capacity should never restrict or
 limit content creation. Imagine the CMS doesn't even exist."* The CMS is a separate project

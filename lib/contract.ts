@@ -5,10 +5,8 @@
  * `lib/buildCatalog.ts` / `lib/buildPrices.ts` as the producers. If these types and that
  * code ever disagree, the code wins and this file is stale.
  *
- * Nothing fetches these files yet — the site renders the committed fallbacks in
- * lib/fallback-*.json, which were generated FROM the live payloads so the shapes are
- * real rather than imagined. When the fetch layer lands it drops in behind these types
- * without touching a single component.
+ * prices.json is read live (lib/prices.ts). catalog.json is not read yet: page copy is
+ * still authored in lib/translations and coverage in lib/coverage.ts.
  */
 export const CONTRACT_VERSION = 1
 

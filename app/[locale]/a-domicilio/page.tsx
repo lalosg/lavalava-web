@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import type { Locale } from '@/lib/i18n'
 import { getT, localePath } from '@/lib/translations'
 import { pageMetadata } from '@/lib/seo'
+import { getPrices } from '@/lib/prices'
 import {
   JsonLd,
   localBusinessSchema,
@@ -32,9 +33,10 @@ export function generateMetadata({ params }: Props): Metadata {
   })
 }
 
-export default function AdomicilioPage({ params }: Props) {
+export default async function AdomicilioPage({ params }: Props) {
   const t = getT(params.locale)
   const c = t.pages.aDomicilio.content
+  const prices = await getPrices()
 
   return (
     <>
@@ -55,7 +57,7 @@ export default function AdomicilioPage({ params }: Props) {
       <DeliveryHero t={t} />
       <DeliverySteps t={t} />
       <CoverageGrid t={t} />
-      <DeliveryPricing t={t} locale={params.locale} />
+      <DeliveryPricing t={t} locale={params.locale} prices={prices} />
       <DeliveryIncluded t={t} />
       <FaqAccordion eyebrow={c.faq.eyebrow} headline={c.faq.headline} items={c.faq.items} />
       <SpokeCrossLinks

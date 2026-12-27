@@ -2,12 +2,14 @@ import { RevealOnScroll } from '@/components/ui/RevealOnScroll'
 import { PriceTag } from '@/components/ui/PriceTag'
 import { itemsFor } from '@/lib/prices'
 import { activePromo } from '@/lib/contract'
+import type { PricesFile } from '@/lib/contract'
 import type { Translations } from '@/lib/translations'
 import type { Locale } from '@/lib/i18n'
 
 interface Props {
   t: Translations
   locale: Locale
+  prices: PricesFile
 }
 
 /**
@@ -22,7 +24,7 @@ interface Props {
  * volume driver students come back for weekly, and dry cleaning follows because it is
  * where the craft — and the margin — lives.
  */
-export function ServiceCatalogue({ t, locale }: Props) {
+export function ServiceCatalogue({ t, locale, prices }: Props) {
   const c = t.pages.servicios.content.catalogue
 
   return (
@@ -40,7 +42,7 @@ export function ServiceCatalogue({ t, locale }: Props) {
 
         <div className="flex flex-col">
           {c.items.map((service, i) => {
-            const items = itemsFor(service.slug)
+            const items = itemsFor(prices, service.slug)
             const hasPromo = items.some((item) => activePromo(item))
 
             return (
