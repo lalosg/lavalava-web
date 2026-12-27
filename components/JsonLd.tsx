@@ -1,7 +1,7 @@
 import { BUSINESS, SITE_URL } from '@/lib/seo'
 import { COVERAGE_AREAS } from '@/lib/coverage'
 import { itemsFor } from '@/lib/prices'
-import { activePromo } from '@/lib/contract'
+import { activePromo, type PricesFile } from '@/lib/contract'
 import { getT } from '@/lib/translations'
 import type { Locale } from '@/lib/i18n'
 
@@ -161,7 +161,7 @@ export function deliveryServiceSchema(locale: Locale) {
  * and still valid, otherwise the list price. Publishing the list price while charging
  * less would understate the offer; publishing it while charging more would be a lie.
  */
-export function serviceCatalogSchema(locale: Locale) {
+export function serviceCatalogSchema(locale: Locale, prices: PricesFile) {
   const t = getT(locale)
   const c = t.pages.servicios.content.catalogue
 
@@ -181,7 +181,7 @@ export function serviceCatalogSchema(locale: Locale) {
       position: i + 1,
       name: service.name,
       description: service.body,
-      itemListElement: itemsFor(service.slug).map((item) => {
+      itemListElement: itemsFor(prices, service.slug).map((item) => {
         const promo = activePromo(item)
         return {
           '@type': 'Offer',

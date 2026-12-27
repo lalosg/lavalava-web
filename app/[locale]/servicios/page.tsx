@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import type { Locale } from '@/lib/i18n'
 import { getT, localePath } from '@/lib/translations'
 import { pageMetadata } from '@/lib/seo'
+import { getPrices } from '@/lib/prices'
 import {
   JsonLd,
   localBusinessSchema,
@@ -31,22 +32,23 @@ export function generateMetadata({ params }: Props): Metadata {
   })
 }
 
-export default function ServiciosPage({ params }: Props) {
+export default async function ServiciosPage({ params }: Props) {
   const t = getT(params.locale)
   const c = t.pages.servicios.content
+  const prices = await getPrices()
 
   return (
     <>
       <JsonLd
         schemas={[
           localBusinessSchema(params.locale),
-          serviceCatalogSchema(params.locale),
+          serviceCatalogSchema(params.locale, prices),
           breadcrumbSchema(params.locale, [{ name: t.nav.services, path: '/servicios' }]),
           faqSchemaFromItems(c.faq.items),
         ]}
       />
       <ServicesHero t={t} />
-      <ServiceCatalogue t={t} locale={params.locale} />
+      <ServiceCatalogue t={t} locale={params.locale} prices={prices} />
       <CareSteps t={t} />
       <UnusualSection t={t} />
       <FaqAccordion eyebrow={c.faq.eyebrow} headline={c.faq.headline} items={c.faq.items} />

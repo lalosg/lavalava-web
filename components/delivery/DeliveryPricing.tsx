@@ -4,12 +4,14 @@ import { PriceTag } from '@/components/ui/PriceTag'
 import { waLink } from '@/lib/translations'
 import { itemsFor, SERVICE_SLUGS } from '@/lib/prices'
 import { activePromo } from '@/lib/contract'
+import type { PricesFile } from '@/lib/contract'
 import type { Translations } from '@/lib/translations'
 import type { Locale } from '@/lib/i18n'
 
 interface Props {
   t: Translations
   locale: Locale
+  prices: PricesFile
 }
 
 /**
@@ -24,9 +26,9 @@ interface Props {
  * so quoting a combined figure would be inventing one. The round-trip card sends the
  * question to WhatsApp instead.
  */
-export function DeliveryPricing({ t, locale }: Props) {
+export function DeliveryPricing({ t, locale, prices }: Props) {
   const c = t.pages.aDomicilio.content.pricing
-  const items = itemsFor(SERVICE_SLUGS.delivery)
+  const items = itemsFor(prices, SERVICE_SLUGS.delivery)
   const hasPromo = items.some((item) => activePromo(item))
 
   return (
